@@ -1,0 +1,175 @@
+*wezterm.txt*   WezTerm pane explorer, output viewer, and send-text manager for Vim
+
+Author:  yasuhiroki
+License: MIT
+
+==============================================================================
+CONTENTS                                                     *wezterm-contents*
+
+    1. Introduction ................................... |wezterm-intro|
+    2. Workflow & Usage ............................... |wezterm-workflow|
+    3. Buffer Keymaps ................................. |wezterm-buffer-keys|
+    4. Commands ....................................... |wezterm-commands|
+    5. Global Key Mappings ............................ |wezterm-mappings|
+    6. Configuration .................................. |wezterm-config|
+    7. Functions ...................................... |wezterm-functions|
+
+==============================================================================
+1. INTRODUCTION                                                 *wezterm-intro*
+
+|wezterm.vim| provides a clean, buffer-based interface to manage, inspect, and
+interact with WezTerm terminal panes directly within Vim / Neovim.
+
+Features:
+- Open a dedicated Pane Explorer buffer (`[WezTerm Panes]`) to view all panes.
+- Press `<CR>` on any pane row to view its live terminal output/scrollback
+  in a dedicated buffer (`[WezTerm Output: Pane <ID>]`).
+- Send text or commands (`wezterm cli send-text`) to that pane directly from
+  the output buffer or from any code buffer.
+- Manage panes (focus/activate, kill) with single keystrokes.
+
+==============================================================================
+2. WORKFLOW & USAGE                                          *wezterm-workflow*
+
+1. Open the Pane Explorer:
+   Run `:WeztermPanes` (or `:Wezterm` / press `<leader>wp`).
+   A split window will open showing active WezTerm panes.
+
+2. Inspect Pane Output:
+   Move your cursor to the desired pane row (using standard `j` / `k` navigation)
+   and press `<CR>`.
+   A buffer named `[WezTerm Output: Pane <ID>]` will open showing the current
+   terminal output of that pane.
+
+3. Send Text to the Pane:
+   - From the Output buffer: Press `s` to open an input prompt, type your
+     command or text, and press Enter. The text is sent and the output
+     automatically refreshes!
+   - From any editing buffer:
+     Select code in Visual mode and press `<leader>ws` (or run
+     `:WeztermSendSelection`), or press `<leader>ws` in Normal mode to prompt
+     for text to send.
+
+==============================================================================
+3. BUFFER KEYMAPS                                         *wezterm-buffer-keys*
+
+Inside `[WezTerm Panes]` (Explorer Buffer):
+    t       Set pane under cursor as target pane
+    <CR>    Open Output buffer for the pane under cursor
+    s       Prompt to send text to the pane under cursor
+    a       Activate (focus) the pane under cursor
+    x, D    Kill the pane under cursor (with confirmation)
+    r       Refresh pane list
+    q       Close pane explorer window
+    (Note: `j` and `k` retain their standard Vim cursor navigation)
+
+Inside `[WezTerm Output: Pane <ID>]` (Output Buffer):
+    s       Prompt to send text to this pane & auto-refresh output
+    <CR>    Send newline (Enter) to this pane & auto-refresh output
+    r       Refresh output text
+    p       Switch back to / open Pane Explorer
+    q       Close output buffer window
+
+==============================================================================
+4. COMMANDS                                                  *wezterm-commands*
+
+:WeztermPanes                                                   *:WeztermPanes*
+:Wezterm                                                             *:Wezterm*
+        Opens the Pane Explorer buffer (`[WezTerm Panes]`).
+
+:WeztermOutput [{pane_id}]                                     *:WeztermOutput*
+        Opens the terminal output buffer for {pane_id}. If {pane_id} is
+        omitted, uses the current target pane.
+
+:WeztermSend [{text}]                                            *:WeztermSend*
+        Sends {text} to the target pane. If {text} is omitted, prompts for
+        input.
+
+:[range]WeztermSendLines                                    *:WeztermSendLines*
+        Sends lines in [range] to the target pane.
+
+:WeztermSendSelection                                  *:WeztermSendSelection*
+        Sends current visual selection to the target pane.
+
+:WeztermSendBuffer                                        *:WeztermSendBuffer*
+        Sends entire buffer content to the target pane.
+
+:WeztermSetTarget [{pane_id}]                               *:WeztermSetTarget*
+        Explicitly sets the target pane ID.
+
+:WeztermActivate [{pane_id}]                                  *:WeztermActivate*
+:WeztermFocus [{pane_id}]                                        *:WeztermFocus*
+        Focuses / activates {pane_id} in WezTerm.
+
+:WeztermKill [{pane_id}]                                         *:WeztermKill*
+        Kills {pane_id} (with confirmation prompt).
+
+==============================================================================
+5. GLOBAL KEY MAPPINGS                                       *wezterm-mappings*
+
+Default Mappings (when `g:wezterm_default_mappings = 1`):
+
+Normal Mode:
+    <leader>wp      Open Pane Explorer (|wezterm-panes|)
+    <leader>wo      Open Output Buffer (|wezterm-output|)
+    <leader>ws      Prompt to send text (|wezterm-prompt-send|)
+    <leader>we      Send newline / Enter (|wezterm-send-enter|)
+    <leader>wa      Activate target pane (|wezterm-activate|)
+
+Visual Mode:
+    <leader>ws      Send selected text (|wezterm-send-selection|)
+
+==============================================================================
+6. CONFIGURATION                                               *wezterm-config*
+
+g:wezterm_executable                         *g:wezterm_executable*
+        Path to the `wezterm` binary.
+        Default: `'wezterm'`
+
+g:wezterm_panes_opener                       *g:wezterm_panes_opener*
+        Vim command used to open the Pane Explorer window.
+        Default: `'botright 12new'`
+
+g:wezterm_output_opener                      *g:wezterm_output_opener*
+        Vim command used to open the Output buffer window.
+        Default: `'botright new'`
+
+g:wezterm_auto_enter                         *g:wezterm_auto_enter*
+        Whether to automatically append a newline when sending text.
+        Default: `1`
+
+g:wezterm_no_paste                           *g:wezterm_no_paste*
+        Whether to pass `--no-paste` to `wezterm cli send-text`.
+        Default: `1`
+
+g:wezterm_focus_on_send                      *g:wezterm_focus_on_send*
+        Whether to focus the pane after sending text.
+        Default: `0`
+
+g:wezterm_default_mappings                   *g:wezterm_default_mappings*
+        Whether to enable default global key mappings.
+        Default: `1`
+
+==============================================================================
+7. FUNCTIONS                                               *wezterm-functions*
+
+wezterm#open_panes()                                    *wezterm#open_panes()*
+        Opens or focuses the Pane Explorer buffer.
+
+wezterm#open_output([{pane_id}])                       *wezterm#open_output()*
+        Opens the Output buffer for {pane_id}.
+
+wezterm#refresh_panes()                               *wezterm#refresh_panes()*
+        Re-renders the Pane Explorer buffer.
+
+wezterm#refresh_output()                             *wezterm#refresh_output()*
+        Re-fetches terminal text for current output buffer.
+
+wezterm#send({text} [, {opts}])                              *wezterm#send()*
+        Sends {text} to the target pane.
+
+wezterm#prompt_send([{pane_id}])                      *wezterm#prompt_send()*
+        Prompts for input and sends text to {pane_id}.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
